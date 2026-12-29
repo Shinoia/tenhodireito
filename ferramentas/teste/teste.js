@@ -1,0 +1,28 @@
+const a = require('assert'), T = require('./planilha.js'), { post, ab, ca, g, pr, u } = T;
+g.executar(); g.executar();
+a.equal(ab.KEY.getLastRow(), 3); a.equal(ab.AJUSTES.getLastRow(), 5); a.match(u.toast, /Falta a chave.*TÉCNICA e Shino/);
+const p = (t, ap = 'abc') => post({ acao: 'perguntar', pergunta: t, aparelho: ap });
+a.ok(p('meu vizinho fez um muro').desligada); pr.GEMINI_KEY = pr.TAVILY_KEY = 'x';
+let r = p('Meu vizinho fez um muro, meu CPF é 123.456.789-09, tel (11) 98765-4321, a@b.com, há 15 anos, R$ 1.743,00');
+a.ok(r.ok && r.certo, JSON.stringify(r)); a.equal(r.restam, 9); a.ok(r.fontes.length <= 3); a.ok(r.fontes.every(f => !/wikipedia|falsogov/.test(f.url)));
+a.ok(!/123\.456|98765|a@b/.test(JSON.stringify(u.pedido))); a.match(u.p.pergunta, /15 anos, R\$ 1\.743,00/); a.ok(u.p.trechos.some(t => t.site === 'Tenho Direito?')); a.ok(u.p.trechos.some(t => t.site === 'Planalto (leis)'));
+a.equal(ab.PERGUNTAS.d[1][2], 'Muro do vizinho avançou no terreno');
+u.saida = { delicado: true, perigo: true, resumo: 'segredo' }; r = p('ele me bate'); a.ok(r.perigo); a.match(ab.PERGUNTAS.d[1][2], /não guardado/);
+u.saida = { fontes: [], certeza: 'alta' }; a.equal(p('pergunta sem fonte').certo, false); u.saida = {};
+u.ia = false; r = p('teste de falha'); a.ok(!r.ok); a.equal(JSON.parse(pr.DIA).a.abc, 3); u.ia = true;
+for (let i = 0; i < 7; i++) a.ok(p('outra pergunta').ok); a.ok(p('outra pergunta').limite); a.ok(p('outra pergunta', 'zzz').ok);
+// administração
+ab.KEY.d[1][1] = 'Senha-Teste1'; ab.KEY.d[2][1] = 'Senha-Teste2';
+a.ok(post({ acao: 'painel', nick: 'TÉCNICA', token: 'x' }).sair); a.ok(!post({ acao: 'entrar', nick: 'tecnica', senha: 'errada' }).ok);
+const t = post({ acao: 'entrar', nick: 'tecnica', senha: 'Senha-Teste1' }), s = post({ acao: 'entrar', nick: 'shino', senha: 'senha-teste2' });
+a.equal(t.perfil, 'SUPREME'); a.equal(s.perfil, 'ADMIN'); a.match(ab.KEY.d[1][1], /^##.*##$/);
+a.ok(!post({ acao: 'entrar', nick: 'tecnica', senha: ab.KEY.d[1][1] }).ok);
+const pn = post({ acao: 'painel', nick: s.nick, token: s.token }); a.ok(pn.ok && pn.total > 5);
+const nv = { ligada: true, porAparelho: 12, teto: 200, aviso: 'Oi' };
+a.match(post({ acao: 'ajustar', nick: s.nick, token: s.token, ...nv }).erro, /TÉCNICA/); a.ok(!post({ acao: 'ajustar', nick: t.nick, token: s.token, ...nv }).ok);
+a.equal(post({ acao: 'ajustar', nick: t.nick, token: t.token, ...nv }).ajustes.porAparelho, 12); a.equal(post({ acao: 'aviso' }).aviso, 'Oi');
+const tr = post({ acao: 'senha', nick: s.nick, token: s.token, senha: 'senha-teste2', nova: 'outra12345' }); a.ok(tr.ok); a.ok(post({ acao: 'painel', nick: s.nick, token: s.token }).sair); a.ok(post({ acao: 'painel', nick: s.nick, token: tr.token }).ok);
+const f = t.token.split('.'); a.ok(post({ acao: 'painel', nick: t.nick, token: (Number(f[0]) + 9e9) + '.' + f[1] }).sair);
+for (let i = 0; i < 6; i++) post({ acao: 'entrar', nick: 'tecnica', senha: 'x' }); a.match(post({ acao: 'entrar', nick: 'tecnica', senha: 'Senha-Teste1' }).erro, /Muitas/);
+a.ok(!post({ acao: 'constructor' }).ok);
+console.log('tudo certo');
