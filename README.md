@@ -6,4 +6,4 @@ Página de utilidade pública: a pessoa pergunta o que quiser e recebe a respost
 - Montar as páginas: `python3 ferramentas/monta.py`
 - Testar: `node ferramentas/teste/teste.js`
 
-O público não tem conta. Só a administração entra. Versão: site 0011, planilha 0003.
+O público não tem conta. Só a administração entra. Versão: site 0012, planilha 0003.
