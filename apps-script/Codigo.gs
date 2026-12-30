@@ -1,10 +1,11 @@
 /**
- * TENHO DIREITO?: caixa de perguntas e administração.
+ * QUAL DIREITO?: caixa de perguntas e administração.
  * Em EXECUTAR só aparece a função "executar". doGet e doPost são exigidas pelo Google: não rode.
  * Propriedades do script (Configurações do projeto): GEMINI_KEY (resposta) e TAVILY_KEY (pesquisa na internet).
  */
-const VERSAO_PLANILHA = '0002';
-const SITE = 'https://shinoia.github.io/tenhodireito/';
+const VERSAO_PLANILHA = '0003';
+const NOME = 'Qual Direito?';
+const SITE = 'https://qualdireito.com.br/';
 const CAB = {
   KEY: ['Usuário', 'Senha', 'Perfil', 'Último acesso', 'Situação'],
   AJUSTES: ['Ajuste', 'Valor', 'O que faz'],
@@ -41,7 +42,7 @@ function executar() {
   const p = props_(), falta = ['GEMINI_KEY', 'TAVILY_KEY'].filter(function (k) { return !p.getProperty(k); });
   const senhas = linhas_(key, 2).filter(function (l) { return l[0] && !l[1]; }).map(function (l) { return l[0]; });
   const t = (falta.length ? 'Falta a chave: ' + falta.join(' e ') + '. ' : 'Chaves encontradas. ') + (senhas.length ? 'Falta digitar a senha de: ' + senhas.join(' e ') + '.' : 'Senhas prontas.');
-  ss.toast(t, 'Tenho Direito?', 15);
+  ss.toast(t, NOME, 15);
   Logger.log(t);
 }
 
@@ -98,7 +99,7 @@ function ia_(perg, conversa, trechos) {
     'Hoje é ' + agora_().slice(0, 10) + '.',
     'resposta: a primeira frase já responde a pergunta. No máximo 90 palavras, frases curtas, palavras do dia a dia. Explique qualquer termo difícil na mesma frase. Fale "você" e não suponha se é homem ou mulher.',
     'passos: o que fazer, na ordem, de 0 a 5 passos curtos. onde: onde resolver sem pagar, ou vazio. documentos: o que levar, ou vazio.',
-    'Base: use os trechos que tratam do assunto e ignore os outros. Prefira os do site "Tenho Direito?", que já foram conferidos, e a lei mais recente. Em fontes, ponha o número dos trechos que você usou de verdade.',
+    'Base: use os trechos que tratam do assunto e ignore os outros. Prefira os do site "Qual Direito?", que já foram conferidos, e a lei mais recente. Em fontes, ponha o número dos trechos que você usou de verdade.',
     'Nunca invente lei, valor, prazo, telefone ou endereço. Só escreva número de lei, valor ou prazo que esteja num trecho.',
     'certeza: "alta" só quando os trechos sustentam a resposta. Senão "baixa", e diga na resposta o que não dá para confirmar e quem confirma de graça: Defensoria Pública, CRAS, INSS 135, Procon ou posto de saúde, conforme o caso.',
     'Não prometa resultado. Diga "pode ter direito", porque quem decide é o órgão ou o juiz.',
@@ -129,18 +130,33 @@ function ia_(perg, conversa, trechos) {
 }
 
 /* Respostas do próprio site, já conferidas. Servem de base para a IA, não são mostradas prontas. */
+const VAZIAS = /^(para|como|meus?|minhas?|esta|estou|quero|posso|tenho|direito|quando|porque|onde|qual|mais|muito|muita|fazer|faco|pode|podem|isso|esse|essa|este|dele|dela|dela|eles|elas|todo|toda|tudo|cada|sendo|sera|foi|uma|que|com|nao|sem|pra|por|dos|das|ele|ela|sou|ser|ter|tem|vou|vai|fui|era|mas|nem|seu|sua|falou|falam|falaram|fala|fica|ficar|agora|antes|depois|ainda|preciso|precisa|anos?|mes|meses|dias?|certo|normal|coisas?|gente|casa|mesmo|nunca|sempre|outro|outra|entao|sabe|sei|faz|ate|tava|estava|deu|dar|pegar|queria|quer)$/;
+/* palavra do povo -> palavra do site */
+const JEITOS = [[/^(patrao|patroa|chefe|firma|servico|gerente)/, 'empresa trabalho'], [/^(demit|demic|dispens|desempreg|justa)/, 'demitido demissao emprego'], [/^(agre[dg]|agrid|bate|batid|bati|batendo|espanc|apanh|surra|empurr|machuc)/, 'agride bate violencia agressao'], [/^(ameac|persegu|segue|stalk|controla|humilh|xing|proib)/, 'ameaca medida protetiva'], [/^(estupr|abus|mexeu|encost)/, 'estupro abuso violencia'],
+  [/^(roub|furt|assalt)/, 'roubaram boletim'], [/^(alug|inquilin|locat|imobil)/, 'aluguel inquilino'], [/^(despej|expuls)/, 'despejo aluguel'], [/^(aposent)/, 'aposentadoria inss'], [/^(separ|divorc|partilh)/, 'divorcio separei partilha'], [/^(golp|clon|falso|pix)/, 'golpe pix banco'], [/^(gravid|gestan)/, 'gravida gravidez'], [/^(morr|falec|obito|enterr)/, 'morreu obito heranca'],
+  [/^(invent|herdeir|herda|testament)/, 'heranca inventario'], [/^(vizinh|muro|quintal|infiltr)/, 'vizinho'], [/^(barulh|festa|som)$/, 'barulho vizinho'], [/^(negativ|serasa|spc|sujo|suja|sujar)/, 'nome negativado divida'], [/^(cartao|fatura|juros|emprest|consign|banco)/, 'juros cartao divida emprestimo'], [/^(cobranc|cobrad)/, 'cobranca liga divida'], [/^(perit|perici|atestad|doent|afastad|auxilio)/, 'doenca incapacidade inss pericia'], [/^(loas|bpc)/, 'bpc beneficio deficiencia idoso'],
+  [/^(bolsa|cras|cadunic|cadastro)/, 'bolsa familia cadastro unico'], [/^(convenio|plano)/, 'plano saude'], [/^(remedi|farmac)/, 'remedio farmacia'], [/^(cirurg|hospital|posto|consult|exame)/, 'sus hospital fila saude'], [/^(autis|terapi)/, 'autismo terapia'], [/^(ferias|decimo|fgts|rescis|acerto)/, 'ferias decimo fgts rescisao trabalho'], [/^(escala|folga|jornada|domingo)/, 'escala jornada hora'], [/^(carteir|registr)/, 'carteira assinada'], [/^(usucap|escritur|gaveta|posse|terreno|lote)/, 'usucapiao escritura terreno'], [/^(condomin|sindic)/, 'condominio'], [/^(das|mei)$/, 'mei'],
+  [/^(deficien|cadeirant)/, 'deficiencia'], [/^(idos|velh)/, 'idoso'], [/^(pensao|aliment)/, 'pensao'], [/^(visita|guarda|busca)/, 'guarda visita filho'], [/^(cachorr|gato|animal)/, 'animal cachorro']];
 function proprias_(perg) {
   try {
     const x = UrlFetchApp.fetch(SITE + 'busca.json', { muteHttpExceptions: true });
     if (x.getResponseCode() !== 200) return [];
-    const ps = sem_(perg).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3 && !/^(para|como|meus?|minhas?|esta|estou|quero|posso|tenho|direito|quando|porque|onde|qual|mais|muito|fazer|pode|isso|esse|essa|dele|dela)$/.test(w); }).map(function (w) { return w.slice(0, 7).replace(/s$/, ''); });
+    const raiz = function (w) { return w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w; }, pesos = {}, ditas = {};
+    sem_(perg).split(/[^a-z0-9]+/).forEach(function (w) {
+      if (w.length < 3 || VAZIAS.test(w) || /^\d+$/.test(w)) return;
+      ditas[raiz(w)] = 1; pesos[raiz(w)] = 1;
+      JEITOS.forEach(function (j) { if (j[0].test(w)) j[1].split(' ').forEach(function (v) { v = raiz(v); if (!pesos[v]) pesos[v] = 0.6; }); });
+    });
+    const ps = Object.keys(pesos);
     if (!ps.length) return [];
-    return JSON.parse(x.getContentText()).map(function (d) {
-      const t = ' ' + sem_(d.p + ' ' + d.g), k = ' ' + sem_(d.x);
-      let n = 0; ps.forEach(function (w) { n += t.indexOf(' ' + w) >= 0 ? 3 : k.indexOf(' ' + w) >= 0 ? 1 : 0; });
-      return { n: n, d: d };
-    }).filter(function (a) { return a.n >= 3; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 4)
-      .map(function (a) { return { nome: 'Tenho Direito?', titulo: a.d.p, url: SITE + a.d.u, texto: String(a.d.x).slice(0, 900) }; });
+    const ds = JSON.parse(x.getContentText()).map(function (d) { return { d: d, t: ' ' + sem_(d.p + ' ' + d.g).replace(/[^a-z0-9]+/g, ' '), k: ' ' + sem_(d.x).replace(/[^a-z0-9]+/g, ' '), n: 0 }; });
+    ps.forEach(function (w) { // palavra rara no site vale mais que palavra comum
+      const tem = ds.map(function (a) { return a.t.indexOf(' ' + w) >= 0 ? 2 : a.k.indexOf(' ' + w) >= 0 ? 1 : 0; }), q = tem.filter(Boolean).length;
+      if (q) tem.forEach(function (v, i) { ds[i].n += v * pesos[w] * Math.log(1 + ds.length / q); });
+    });
+    ds.sort(function (a, b) { return b.n - a.n; });
+    return ds.filter(function (a) { return a.n >= 5 && a.n >= ds[0].n * 0.6; }).slice(0, 4)
+      .map(function (a) { return { nome: NOME, titulo: a.d.p, url: SITE + a.d.u, texto: String(a.d.x).slice(0, 900) }; });
   } catch (e) { console.warn('site: ' + e.message); return []; }
 }
 

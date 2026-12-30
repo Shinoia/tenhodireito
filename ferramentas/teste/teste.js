@@ -5,7 +5,7 @@ const p = (t, ap = 'abc') => post({ acao: 'perguntar', pergunta: t, aparelho: ap
 a.ok(p('meu vizinho fez um muro').desligada); pr.GEMINI_KEY = pr.TAVILY_KEY = 'x';
 let r = p('Meu vizinho fez um muro, meu CPF é 123.456.789-09, tel (11) 98765-4321, a@b.com, há 15 anos, R$ 1.743,00');
 a.ok(r.ok && r.certo, JSON.stringify(r)); a.equal(r.restam, 9); a.ok(r.fontes.length <= 3); a.ok(r.fontes.every(f => !/wikipedia|falsogov/.test(f.url)));
-a.ok(!/123\.456|98765|a@b/.test(JSON.stringify(u.pedido))); a.match(u.p.pergunta, /15 anos, R\$ 1\.743,00/); a.ok(u.p.trechos.some(t => t.site === 'Tenho Direito?')); a.ok(u.p.trechos.some(t => t.site === 'Planalto (leis)'));
+a.ok(!/123\.456|98765|a@b/.test(JSON.stringify(u.pedido))); a.match(u.p.pergunta, /15 anos, R\$ 1\.743,00/); a.ok(u.p.trechos.some(t => t.site === 'Qual Direito?')); a.ok(u.p.trechos.some(t => t.site === 'Planalto (leis)'));
 a.equal(ab.PERGUNTAS.d[1][2], 'Muro do vizinho avançou no terreno');
 u.saida = { delicado: true, perigo: true, resumo: 'segredo' }; r = p('ele me bate'); a.ok(r.perigo); a.match(ab.PERGUNTAS.d[1][2], /não guardado/);
 u.saida = { fontes: [], certeza: 'alta' }; a.equal(p('pergunta sem fonte').certo, false); u.saida = {};

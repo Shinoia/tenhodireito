@@ -9,13 +9,14 @@ if(sair)sair.addEventListener('click',function(){try{document.body.innerHTML=''}
 var fb=document.getElementById('fb');
 if(fb){
  var API=window.TD_API||'',C=document.getElementById('conversa'),q1=document.getElementById('q'),f2=document.getElementById('fb2'),q2=document.getElementById('q2'),HIST=[],ocupado=false;
- var PERIGO=/\b(agre[dg]\w*|agrid\w*|bate(u|r|ndo)?( em)? (em )?(mim|minha|meu filho|minha filha)|me (bate|bateu|batem|batia|soc\w*|chut\w*|espanc\w*|empurr\w*|enforc\w*|ameac\w*|persegu\w*|machuc\w*|matar|forc\w*|abusa\w*|abusou)|apanh(o|a|ei|ou|ando)|espanc\w*|estupr\w*|molest\w*|violencia|ameac\w*|esfaq\w*|enforc\w*)\b/,
-  VIDA=/\b(suicid\w*|(quero|vou|queria|vontade de|pensando em|penso em) (morrer|me matar|sumir)|me matar|tirar (a )?minha vida|acabar com (a )?minha vida)\b/;
+ var PERIGO=/\b(agre[dg]\w*|agrid\w*|(me|nele|nela|minha \w+|meu \w+|crianca|menin[oa]) (bate[ur]?|batia|batem|batendo)|bate(u|ndo)?( em| n[ao])? (mim|crianca|filh[oa]|mae|pai|menin[oa]|mulher)|me (bat\w*|soc\w*|chut\w*|espanc\w*|empurr\w*|enforc\w*|persegu\w*|machuc\w*|segue|seguindo|tranc\w*|forc\w*|abus\w*)|(vai|quer|querendo|disse que|falou que|falando que)( ele| ela| vai)* me mata\w*|apanh(o|a|ei|ou|ando|amos)|espanc\w*|estupr\w*|molest\w*|violencia|protetiva|persegui\w*|stalk\w*|esfaq\w*|enforc\w*|mexeu n(ele|ela|a minha|o meu)|encost(ou|a|ando) em mim|abus(o|ou|ada|ado|ando)( sexual)?( d[aeo])? (minha|meu|filh\w*|crianca|sexual)|foto\w* intim\w*|nudes?|armad[oa]|control(a|ando) meu (celular|dinheiro)|(filh[oa]|crianca|menin[oa]|idos[oa])( \w+){0,4} (sumiu|desapareceu)|ameac\w*(?!( \w+){0,5} (penhor\w*|despej\w*|descont\w*|demit\w*|demis\w*|toma\w*|corta\w*|process\w*|negativ\w*)))\b/,
+  VIDA=/\b(suicid\w*|((quero|vou|queria|vontade de|pens(o|ei|ando|ar)( em)?|penso em|tentei) (me )?(morrer|sumir(?! com)|matar|mata))|(quero|vou|queria|vontade de|em|tentei) me mata\w*|me cortar|tirar? (a )?minha vida|(acabar?|acaba) com (a )?minha vida)\b/,
+  SAMU=/\b(dor (forte )?no peito|falta de ar|desmai(ou|ada|ado|ando)|nao (acorda|respira)|convuls\w*|engasg\w*|tomou veneno|overdose|sangrando muito|passando muito mal)\b/;
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var aparelho=function(){var i='';try{i=localStorage.getItem('td_ap')||''}catch(e){}if(!i){i=(Math.random().toString(36)+'00000000').slice(2,10);try{localStorage.setItem('td_ap',i)}catch(e){}}return i};
  var pede=function(d,ok,nao){var x=new XMLHttpRequest();x.open('POST',API);x.timeout=60000;x.onload=function(){var j;try{j=JSON.parse(x.responseText)}catch(e){return nao()}ok(j)};x.onerror=x.ontimeout=nao;x.send(JSON.stringify(d))};
  var google=function(b,p){var k=el('a','','Procurar no Google só em sites oficiais');k.href='https://www.google.com/search?q='+encodeURIComponent(p+' (site:gov.br OR site:jus.br OR site:leg.br OR site:def.br)');k.target='_blank';k.rel='noopener noreferrer';var y=el('p');y.appendChild(k);b.appendChild(y)};
- var fones=function(vida){var u=el('div','urgente');u.setAttribute('role','alert');u.innerHTML=vida?'<b>Você não precisa passar por isso em silêncio.</b> Converse agora com alguém: <a href="tel:188">188 (CVV)</a>, de graça, a qualquer hora. Se há risco agora, ligue <a href="tel:192">192</a>.':'<b>Em perigo agora? Ligue <a href="tel:190">190</a>.</b> Mulher: <a href="tel:180">180</a>. Criança, idoso ou pessoa com deficiência: <a href="tel:100">100</a>. São de graça, 24 horas.';return u};
+ var fones=function(vida){var u=el('div','urgente');u.setAttribute('role','alert');u.innerHTML=vida==='samu'?'<b>É urgência de saúde? Ligue <a href="tel:192">192 (SAMU)</a>.</b> É de graça, 24 horas. Ou vá agora à UPA ou ao pronto-socorro.':vida?'<b>Você não precisa passar por isso em silêncio.</b> Converse agora com alguém: <a href="tel:188">188 (CVV)</a>, de graça, a qualquer hora. Se há risco agora, ligue <a href="tel:192">192</a>.':'<b>Em perigo agora? Ligue <a href="tel:190">190</a>.</b> Mulher: <a href="tel:180">180</a>. Criança, idoso ou pessoa com deficiência: <a href="tel:100">100</a>. São de graça, 24 horas.';return u};
  var bloco=function(b,t,v){if(!v)return;b.appendChild(el('h3','',t));b.appendChild(el('p','',v))};
  var fim=function(){ocupado=false;document.getElementById('ir').disabled=false;document.getElementById('ir2').disabled=false};
  var mostra=function(b,j,p){
@@ -35,7 +36,7 @@ if(fb){
   var p=cx.value.replace(/\s+/g,' ').trim(),t=sem(p);if(ocupado)return;if(p.length<3){cx.focus();return}
   var a=el('article','fala'),b=el('div','resposta');a.appendChild(el('h2','suap',p));C.appendChild(a);
   if(VIDA.test(t)){a.appendChild(fones(true));cx.value='';a.scrollIntoView();return}
-  if(PERIGO.test(t))a.appendChild(fones(false));
+  if(SAMU.test(t))a.appendChild(fones('samu'));if(PERIGO.test(t))a.appendChild(fones(false));
   a.appendChild(b);
   if(!API){mostra(b,{erro:'A caixa de perguntas ainda está sendo ligada. Volte em breve.'},p);a.scrollIntoView();return}
   ocupado=true;document.getElementById('ir').disabled=true;document.getElementById('ir2').disabled=true;

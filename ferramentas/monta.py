@@ -4,7 +4,7 @@ import csv,json,os,re,sys,html,unicodedata,shutil
 sys.dont_write_bytecode=True
 A=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(A);sys.path.insert(0,A)
 from conteudo import *
-V='0008';PLA='0002';BASE='https://shinoia.github.io/tenhodireito/';NOME='Tenho Direito?';DATA='29/12/2026'
+V='0009';PLA='0003';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='29/12/2026'
 e=html.escape
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip('-')
 def local(s):
@@ -68,7 +68,7 @@ def pagina(pasta,titulo,desc,corpo,extra=''):
 <meta name="theme-color" content="#ffd23f">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{NOME}"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}og-imagem.png"><meta property="og:image:secure_url" content="{BASE}og-imagem.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{NOME} Seus direitos em palavras simples">
+<meta property="og:image" content="{BASE}og-qual-direito.png"><meta property="og:image:secure_url" content="{BASE}og-qual-direito.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{NOME} Seus direitos em palavras simples">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}icones/icone.svg" type="image/svg+xml"><link rel="icon" href="{r}icones/icone-192.png" sizes="192x192"><link rel="apple-touch-icon" href="{r}icones/icone-180.png"><link rel="manifest" href="{r}manifest.webmanifest">
 <link rel="stylesheet" href="{r}estilo.css?v={V}">
@@ -76,7 +76,7 @@ def pagina(pasta,titulo,desc,corpo,extra=''):
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<header class="topo"><div class="meio"><a class="marca" href="{r or './'}">{NOME}</a><nav aria-label="Principal"><a href="{r}beneficios/">Benefícios</a><a href="{r}ajuda/">Onde ir</a></nav></div></header>
+<header class="topo"><div class="meio"><a class="marca" href="{r or './'}"><img src="{r}logo.svg" alt="" width="42" height="42">{NOME}</a><nav aria-label="Principal"><a href="{r}beneficios/">Benefícios</a><a href="{r}ajuda/">Onde ir</a></nav></div></header>
 <main id="conteudo" class="meio">
 {corpo}
 </main>
@@ -191,7 +191,7 @@ c=f'''<section class="senha"><h1>O que está acontecendo com você?</h1>
 <ul class="temas"><li><a href="casa-propria/"><b>Casa própria</b><span>Minha Casa Minha Vida e a ajuda do seu estado</span></a></li>{''.join(f'<li><a href="{t[0]}/"><b>{t[1]}</b><span>{t[2]}</span></a></li>' for t in T)}</ul>
 <div class="perigo" style="margin-top:44px"><h2 style="margin-top:0">Perigo agora? Ligue 190.</h2><p style="margin:0">Violência contra a mulher: <a href="tel:180">180</a>. Contra criança, idoso ou pessoa com deficiência: <a href="tel:100">100</a>. Precisa conversar? O <a href="tel:188">188</a> atende a qualquer hora. <a href="violencia/">Como pedir proteção</a></p></div>'''
 grava('index.html',pagina('','Início',f'Pergunte qualquer coisa sobre seus direitos e receba a resposta na hora, em palavras simples. Benefícios, família, moradia, trabalho. Grátis e sem cadastro.',c))
-nf=pagina('','Página não encontrada','Página não encontrada','<h1>Esta página não existe</h1><p>O endereço pode ter mudado. Comece pelo início e faça sua pergunta.</p><p><a class="botao" href="./">Ir para o início</a></p>').replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="/tenhodireito/"><meta name="robots" content="noindex">').replace(f'<title>{NOME} Seus direitos em palavras simples',f'<title>Página não encontrada — {NOME}').replace('href="#conteudo"','href="/tenhodireito/404.html#conteudo"')
+nf=pagina('','Página não encontrada','Página não encontrada','<h1>Esta página não existe</h1><p>O endereço pode ter mudado. Comece pelo início e faça sua pergunta.</p><p><a class="botao" href="./">Ir para o início</a></p>').replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="/"><meta name="robots" content="noindex">').replace(f'<title>{NOME} Seus direitos em palavras simples',f'<title>Página não encontrada — {NOME}').replace('href="#conteudo"','href="/404.html#conteudo"')
 grava('404.html',nf)
 ad='''<h1>Administração</h1>
 <form id="login"><div class="campo"><label for="u">Usuário</label><input id="u" autocomplete="username" autocapitalize="none" required></div><div class="campo"><label for="s">Senha</label><input id="s" type="password" autocomplete="current-password" required></div>

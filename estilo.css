@@ -113,3 +113,4 @@ body>*:not(.kit):not([vw]){zoom:var(--z)}
 header.topo .meio{flex-wrap:wrap}.topo nav{display:flex;flex-wrap:wrap;gap:4px 14px}.topo nav a{margin:0}.marca,h1,h2,h3,summary,p,dd,li{overflow-wrap:break-word}
 textarea::placeholder{color:var(--suave);opacity:1}
 .k-dislexia h1,.k-dislexia h2{line-height:1.35;letter-spacing:0}.k-dislexia h1{font-size:28px}
+.marca{display:flex;align-items:center;gap:10px}
