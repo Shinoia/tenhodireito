@@ -4,7 +4,7 @@ import csv,json,os,re,sys,html,unicodedata,shutil
 sys.dont_write_bytecode=True
 A=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(A);sys.path.insert(0,A)
 from conteudo import *
-V='0017';PLA='0004';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
+V='0018';PLA='0004';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
 e=html.escape
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip('-')
 def local(s):
@@ -83,7 +83,7 @@ def pagina(pasta,titulo,desc,corpo,extra=''):
 <footer><div class="meio">
 <p><b>Isto é informação geral, não é consulta de advogado.</b> Cada caso tem detalhes que mudam a resposta. Antes de decidir, fale com a <a href="{r}ajuda/#defensoria">Defensoria Pública</a>, que é de graça.</p>
 <p>Site particular, sem ligação com o governo. Não pedimos CPF, não temos cadastro e não cobramos nada. As perguntas da caixa são respondidas por inteligência artificial (Gemini, do Google). Guardamos só um resumo sem nome, para melhorar o site. As páginas de assuntos foram conferidas em {DATA}; as leis e os valores podem mudar.</p>
-<nav aria-label="Rodapé"><a href="{r or './'}">Início</a><a href="{r}ajuda/">Telefones úteis</a><a href="{r}violencia/">Violência em casa</a></nav>
+<nav aria-label="Rodapé"><a href="{r or './'}">Início</a><a href="{r}ajuda/">Telefones úteis</a><a href="{r}violencia/">Violência em casa</a> <a href="https://estudaevai.com.br/">Mais sites</a></nav>
 <span class="versao">Si v{V[-3:]} - Pla v{PLA[-3:]}</span>
 </div></footer>
 {extra}<script src="{r}config.js?v={V}"></script><script src="{r}app.js?v={V}"></script>
