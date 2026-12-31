@@ -4,7 +4,7 @@ import csv,json,os,re,sys,html,unicodedata,shutil
 sys.dont_write_bytecode=True
 A=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(A);sys.path.insert(0,A)
 from conteudo import *
-V='0015';PLA='0003';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
+V='0016';PLA='0003';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
 e=html.escape
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip('-')
 def local(s):
@@ -217,6 +217,11 @@ ad='''<h1>Administração</h1>
 <label class="ver"><input type="checkbox" data-ver="s"> Mostrar senha</label><button class="botao">Entrar</button><p id="el" role="alert"></p></form>
 <div id="painel" hidden></div>'''
 grava('admin/index.html',re.sub(r'<meta property="og:.*?\n(?=<link rel="icon")','',pagina('admin','Administração','Acesso restrito.',ad,'<script src="../admin/admin.js?v='+V+'" defer></script>\n').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'),flags=re.S))
+# palavras do povo: só ajudam a caixa de perguntas a achar o benefício certo, não aparecem na página
+PALAVRAS={'bolsa':'desempregado sem dinheiro comer pobre passando fome filhos comida','bpc':'idoso idosa velho 65 anos nunca pagou inss nunca contribuiu nunca trabalhou sem aposentadoria aposentar deficiente deficiencia autismo loas ajuda','luz':'conta de luz cara energia desconto','agua':'conta de agua cara desconto','gas':'botijao gas de cozinha','farmacia':'remedio de graca pressao diabetes fralda','caro':'remedio caro negado','seguro':'demitido desempregado mandado embora','fgts':'sacar fundo de garantia','salfam':'filho pequeno salario','maternidade':'gravida gestante bebe nasceu licenca','doenca':'doente afastado sem poder trabalhar cirurgia','acidente':'sequela acidente perdeu dedo','morte':'viuva viuvo marido morreu esposa morreu','reclusao':'marido preso familia de preso','pedemeia':'filho ensino medio escola dinheiro','prouni':'faculdade bolsa','fies':'faculdade financiar','idoso':'viagem onibus outro estado idoso','onibus65':'idoso onibus passagem','passe':'deficiente viagem onibus','carropcd':'comprar carro deficiente','ir':'cancer doenca grave imposto aposentado','cnh':'tirar carteira de motorista sem pagar','esquecido':'dinheiro banco valores a receber','eventual':'sem dinheiro comer comida cesta basica enchente fome aluguel emergencia','casa':'comprar casa financiamento minha casa'}
+for d in B:
+    k=d['u'].split('#')[-1]
+    if d['u'].startswith('beneficios/#') and k in PALAVRAS:d['g']+=' '+PALAVRAS[k]
 grava('busca.json',json.dumps(B,ensure_ascii=False,separators=(',',':')))
 pg=['']+[p+'/' for p in ['beneficios','estados','casa-propria','ajuda']+[t[0] for t in T]]
 grava('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{p}</loc><lastmod>2026-12-30</lastmod></url>' for p in pg)+'</urlset>\n')
