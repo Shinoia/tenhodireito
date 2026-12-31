@@ -25,4 +25,11 @@ const tr = post({ acao: 'senha', nick: s.nick, token: s.token, senha: 'senha-tes
 const f = t.token.split('.'); a.ok(post({ acao: 'painel', nick: t.nick, token: (Number(f[0]) + 9e9) + '.' + f[1] }).sair);
 for (let i = 0; i < 6; i++) post({ acao: 'entrar', nick: 'tecnica', senha: 'x' }); a.match(post({ acao: 'entrar', nick: 'tecnica', senha: 'Senha-Teste1' }).erro, /Muitas/);
 a.ok(!post({ acao: 'constructor' }).ok);
+// espera curta: modelo que trava não segura a pessoa
+const F = g.UrlFetchApp.fetch, op = []; let n = 0; Object.keys(ca).forEach(k => delete ca[k]);
+g.UrlFetchApp.fetch = (url, o) => { op.push([url, o]); if (url.includes('generativelanguage') && n++ === 0) throw new Error('Timeout'); return F(url, o); };
+r = p('Meu vizinho fez um muro', 'novo1'); a.ok(r.ok && n === 2); a.ok(op.every(x => x[1].timeoutSeconds > 0 && x[1].timeoutSeconds <= 18)); a.ok(ca['LENTO_gemini-3.5-flash']);
+g.UrlFetchApp.fetch = F;
+const us = g.proprias_('moro num terreno faz 12 ano sem papel, ja posso pedir usucapiao?').map(x => x.titulo).join(); a.match(us, /200 metros/); a.match(us, /16 anos/);
+a.match(g.proprias_('ganho 2.800 por mes, consigo entrar no minha casa minha vida? qual faixa eu fico?')[0].texto, /R\$ 3\.200/);
 console.log('tudo certo');

@@ -3,7 +3,7 @@
  * Em EXECUTAR só aparece a função "executar". doGet e doPost são exigidas pelo Google: não rode.
  * Propriedades do script (Configurações do projeto): GEMINI_KEY (resposta) e TAVILY_KEY (pesquisa na internet).
  */
-const VERSAO_PLANILHA = '0004';
+const VERSAO_PLANILHA = '0005';
 const NOME = 'Qual Direito?';
 const SITE = 'https://qualdireito.com.br/';
 const CAB = {
@@ -19,6 +19,7 @@ const AJUSTES = [
   ['Aviso', '', 'Texto curto que aparece acima da caixa. Vazio não mostra nada.']
 ];
 const HORAS_LOGADO = 12;
+const ESPERA_IA = 18, ESPERA_PESQUISA = 10; // segundos. Passou disso, desiste e tenta outro caminho
 const MODELOS_IA = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
 // A pesquisa só usa estes sites. Wikipédia fica de fora.
 const FONTES = [
@@ -101,8 +102,9 @@ function ia_(perg, conversa, trechos) {
     'Você responde qualquer dúvida do público brasileiro num site gratuito de utilidade pública. Muita gente tem pouca escola, é idosa ou está aflita.',
     'Hoje é ' + agora_().slice(0, 10) + '.',
     'resposta: a primeira frase já responde a pergunta. No máximo 90 palavras, frases curtas, palavras do dia a dia. Explique qualquer termo difícil na mesma frase. Fale "você" e não suponha se é homem ou mulher.',
-    'passos: o que fazer, na ordem, de 0 a 5 passos curtos. onde: onde resolver sem pagar, ou vazio. documentos: o que levar, ou vazio.',
-    'Base: use os trechos que tratam do assunto e ignore os outros. Prefira os do site "Qual Direito?", que já foram conferidos, e a lei mais recente. Em fontes, ponha o número dos trechos que você usou de verdade.',
+    'Se os trechos trazem condição, prazo ou valor que decide o caso, diga qual é e compare com o que a pessoa contou (ex.: "a lei pede 10 anos e você tem 12"). Se ela pergunta se perde algo, diga o que recebe e o que perde.',
+    'passos: o que fazer, na ordem, de 0 a 5 passos curtos. onde: só lugar que atende de graça, ou vazio. Cartório, advogado particular e despachante cobram: nunca ponha em onde. documentos: o que levar, ou vazio.',
+    'Base: use os trechos que tratam do assunto e ignore os outros. Prefira os do site "Qual Direito?", que já foram conferidos, e a lei mais recente. Página de um estado ou cidade só vale para quem mora lá: não use para regra do país. Em fontes, ponha só o número dos trechos que provam uma frase da sua resposta.',
     'Nunca invente lei, valor, prazo, telefone ou endereço. Só escreva número de lei, valor ou prazo que esteja num trecho.',
     'certeza: "alta" só quando os trechos sustentam a resposta. Senão "baixa", e diga na resposta o que não dá para confirmar e quem confirma de graça: Defensoria Pública, CRAS, INSS 135, Procon ou posto de saúde, conforme o caso.',
     'Não prometa resultado. Diga "pode ter direito", porque quem decide é o órgão ou o juiz.',
@@ -122,14 +124,14 @@ function ia_(perg, conversa, trechos) {
       properties: { resposta: t, passos: { type: 'ARRAY', items: t }, onde: t, documentos: t, falta: t, certeza: { type: 'STRING', enum: ['alta', 'baixa'] }, perigo: b, delicado: b, assunto: t, resumo: t, fontes: { type: 'ARRAY', items: { type: 'INTEGER' } } } } } };
   // modelo que falhou ou demorou fica 10 minutos de lado, para ninguém esperar por ele de novo
   const cache = CacheService.getScriptCache(), livres = MODELOS_IA.filter(function (m) { return !cache.get('LENTO_' + m); }), fila = livres.length ? livres : MODELOS_IA, comeco = Date.now();
-  for (let i = 0; i < fila.length && Date.now() - comeco < 75000; i++) {
+  for (let i = 0; i < fila.length && Date.now() - comeco < 60000; i++) {
     const m = fila[i], t0 = Date.now(), lento = function () { cache.put('LENTO_' + m, '1', 600); };
     corpo.generationConfig.thinkingConfig = /2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'low' }; // pensar menos = responder antes
     try {
       const x = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent',
-        { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': chave }, payload: JSON.stringify(corpo), muteHttpExceptions: true });
+        { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': chave }, payload: JSON.stringify(corpo), muteHttpExceptions: true, timeoutSeconds: ESPERA_IA });
       if (x.getResponseCode() !== 200) { console.warn(m + ': ' + x.getResponseCode() + ' ' + x.getContentText().slice(0, 200)); lento(); continue; }
-      if (Date.now() - t0 > 20000) lento();
+      if (Date.now() - t0 > 12000) lento();
       const j = JSON.parse(JSON.parse(x.getContentText()).candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''));
       if (String(j.resposta || '').trim()) return j;
     } catch (e) { console.warn(m + ': ' + e.message); lento(); }
@@ -147,7 +149,7 @@ const JEITOS = [[/^(patrao|patroa|chefe|firma|servico|gerente)/, 'empresa trabal
   [/^(deficien|cadeirant)/, 'deficiencia'], [/^(idos|velh)/, 'idoso'], [/^(pensao|aliment)/, 'pensao'], [/^(visita|guarda|busca)/, 'guarda visita filho'], [/^(cachorr|gato|animal)/, 'animal cachorro']];
 function proprias_(perg) {
   try {
-    const x = UrlFetchApp.fetch(SITE + 'busca.json', { muteHttpExceptions: true });
+    const x = UrlFetchApp.fetch(SITE + 'busca.json', { muteHttpExceptions: true, timeoutSeconds: ESPERA_PESQUISA });
     if (x.getResponseCode() !== 200) return [];
     const raiz = function (w) { return w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w; }, pesos = {}, ditas = {};
     sem_(perg).split(/[^a-z0-9]+/).forEach(function (w) {
@@ -175,13 +177,14 @@ function busca_(q) {
   const cache = CacheService.getScriptCache(), k = 'BUS_' + base64_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, q.toLowerCase(), Utilities.Charset.UTF_8)), g = cache.get(k);
   if (g) return JSON.parse(g); // pergunta repetida não gasta outra pesquisa
   try {
-    const x = UrlFetchApp.fetch('https://api.tavily.com/search', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + chave }, muteHttpExceptions: true,
+    const x = UrlFetchApp.fetch('https://api.tavily.com/search', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + chave }, muteHttpExceptions: true, timeoutSeconds: ESPERA_PESQUISA,
       payload: JSON.stringify({ query: q, search_depth: 'basic', max_results: 6, country: 'brazil', include_domains: FONTES.map(function (f) { return f[0]; }) }) });
     if (x.getResponseCode() !== 200) { console.warn('pesquisa: ' + x.getResponseCode()); return []; }
     const r = [];
     (JSON.parse(x.getContentText()).results || []).forEach(function (a) {
       const m = /^https:\/\/([a-z0-9.-]+)(\/|$)/i.exec(String(a.url || '')), h = m ? m[1].toLowerCase() : '';
       const f = h && FONTES.filter(function (y) { return h === y[0] || h.slice(-y[0].length - 1) === '.' + y[0]; })[0], t = limpa_(a.content, 1200);
+      if (/\/!ut\/|[?&]1dmy/.test(a.url) || (typeof a.score === 'number' && a.score < 0.3)) return; // página de sistema ou que quase não fala do assunto
       if (f && t && r.length < 5) r.push({ nome: f[1], url: String(a.url).slice(0, 400), titulo: limpa_(a.title, 150), texto: t });
     });
     if (r.length) cache.put(k, JSON.stringify(r), 21600);
