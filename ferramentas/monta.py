@@ -4,7 +4,7 @@ import csv,json,os,re,sys,html,unicodedata,shutil
 sys.dont_write_bytecode=True
 A=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(A);sys.path.insert(0,A)
 from conteudo import *
-V='0019';PLA='0004';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
+V='0020';PLA='0005';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
 e=html.escape
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip('-')
 def local(s):
