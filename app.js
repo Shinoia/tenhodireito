@@ -14,7 +14,7 @@ if(fb){
   SAMU=/\b(dor (forte )?no peito|falta de ar|desmai(ou|ada|ado|ando)|nao (acorda|respira)|convuls\w*|engasg\w*|tomou veneno|overdose|sangrando muito|passando muito mal)\b/;
  var el=function(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  var aparelho=function(){var i='';try{i=localStorage.getItem('td_ap')||''}catch(e){}if(!i){i=(Math.random().toString(36)+'00000000').slice(2,10);try{localStorage.setItem('td_ap',i)}catch(e){}}return i};
- var pede=function(d,ok,nao){var x=new XMLHttpRequest();x.open('POST',API);x.timeout=60000;x.onload=function(){var j;try{j=JSON.parse(x.responseText)}catch(e){return nao()}ok(j)};x.onerror=x.ontimeout=nao;x.send(JSON.stringify(d))};
+ var pede=function(d,ok,nao){var x=new XMLHttpRequest();x.open('POST',API);x.timeout=150000;x.onload=function(){var j;try{j=JSON.parse(x.responseText)}catch(e){return nao()}ok(j)};x.onerror=x.ontimeout=nao;x.send(JSON.stringify(d))};
  var google=function(b,p){var k=el('a','','Procurar no Google só em sites oficiais');k.href='https://www.google.com/search?q='+encodeURIComponent(p+' (site:gov.br OR site:jus.br OR site:leg.br OR site:def.br)');k.target='_blank';k.rel='noopener noreferrer';var y=el('p');y.appendChild(k);b.appendChild(y)};
  var fones=function(vida){var u=el('div','urgente');u.setAttribute('role','alert');u.innerHTML=vida==='samu'?'<b>É urgência de saúde? Ligue <a href="tel:192">192 (SAMU)</a>.</b> É de graça, 24 horas. Ou vá agora à UPA ou ao pronto-socorro.':vida?'<b>Você não precisa passar por isso em silêncio.</b> Converse agora com alguém: <a href="tel:188">188 (CVV)</a>, de graça, a qualquer hora. Se há risco agora, ligue <a href="tel:192">192</a>.':'<b>Em perigo agora? Ligue <a href="tel:190">190</a>.</b> Mulher: <a href="tel:180">180</a>. Criança, idoso ou pessoa com deficiência: <a href="tel:100">100</a>. São de graça, 24 horas.';return u};
  var bloco=function(b,t,v){if(!v)return;b.appendChild(el('h3','',t));b.appendChild(el('p','',v))};
@@ -41,6 +41,7 @@ if(fb){
   if(!API){mostra(b,{erro:'A caixa de perguntas ainda está sendo ligada. Volte em breve.'},p);a.scrollIntoView();return}
   ocupado=true;document.getElementById('ir').disabled=true;document.getElementById('ir2').disabled=true;
   b.appendChild(el('p','espera','Procurando nas fontes oficiais. Pode levar até meio minuto.'));a.scrollIntoView();
+  setTimeout(function(){var w=b.querySelector('.espera');if(w)w.textContent='Ainda procurando. Hoje está demorando mais, não feche a página.'},25000);
   pede({acao:'perguntar',pergunta:p,aparelho:aparelho(),conversa:HIST.slice(-3)},function(j){fim();mostra(b,j,p);if(j.ok)cx.value=''},function(){fim();mostra(b,{erro:'Sem resposta. Confira a internet e tente de novo.'},p)})};
  fb.addEventListener('submit',function(e){e.preventDefault();HIST=[];C.innerHTML='';f2.hidden=true;pergunta(q1)});
  f2.addEventListener('submit',function(e){e.preventDefault();pergunta(q2)});
