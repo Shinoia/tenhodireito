@@ -4,7 +4,7 @@ import csv,json,os,re,sys,html,unicodedata,shutil
 sys.dont_write_bytecode=True
 A=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(A);sys.path.insert(0,A)
 from conteudo import *
-V='0020';PLA='0005';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
+V='0021';PLA='0005';BASE='https://qualdireito.com.br/';NOME='Qual Direito?';DATA='31/12/2026'
 e=html.escape
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()).strip('-')
 def local(s):
@@ -160,7 +160,7 @@ c=f'''<h1>Casa própria</h1>
 <ol>{''.join(f'<li style="margin-bottom:10px"><b>{a}</b> {b}</li>' for a,b in PASSOS)}</ol>
 <div class="aviso"><h3>Golpes mais comuns</h3><p>Ninguém vende vaga no Minha Casa Minha Vida. A inscrição na prefeitura é gratuita.</p><p style="margin:0">Não faça Pix para “garantir” a casa, não pague guia de ITBI para pessoa física e não passe a senha do gov.br ou do banco ao corretor.</p></div>'''
 grava('casa-propria/index.html',pagina('casa-propria','Casa própria','Minha Casa Minha Vida, FGTS e a ajuda de cada estado para dar a entrada na primeira casa, em palavras simples.',c))
-B.append(dict(p='Minha Casa Minha Vida: qual é a minha faixa?',g='Casa própria',u='casa-propria/',x='Faixa 1: renda da família de até R$ 3.200 por mês, com desconto maior e os menores juros. Faixa 2: de R$ 3.200,01 a R$ 5.000, com desconto menor e juros baixos. Faixa 3: de R$ 5.000,01 a R$ 9.600, juros abaixo do mercado, sem desconto. Faixa 4: de R$ 9.600,01 a R$ 13.000. Vale a renda da família inteira, não só a da pessoa. Valores de 2026, conferidos em 31/12/2026; o governo ainda não publicou faixas novas para 2027. mcmv comprar casa propria financiamento caixa primeiro imovel entrada subsidio apartamento'))
+B.append(dict(p='Minha Casa Minha Vida: qual é a minha faixa?',g='Casa própria',u='casa-propria/',x='Faixa 1: renda da família de até R$ 3.200 por mês, com desconto maior e os menores juros. Faixa 2: de R$ 3.200,01 a R$ 5.000, com desconto menor e juros baixos. Faixa 3: de R$ 5.000,01 a R$ 9.600, juros abaixo do mercado, sem desconto. Faixa 4: de R$ 9.600,01 a R$ 13.000. Vale a renda da família inteira, não só a da pessoa. Faixas de renda de 2026, que continuam valendo: até 01/01/2027 o governo não publicou faixas novas. mcmv comprar casa propria financiamento caixa primeiro imovel entrada subsidio apartamento'))
 B.append(dict(p='Ajuda do estado para dar a entrada na casa',g='Casa própria',u='casa-propria/',x='cheque moradia subsidio estadual entrada primeiro imovel comprar casa '+' '.join(x[1] for x in UF)))
 for q,r in CASA:B.append(dict(p=q,g='Casa própria',u='casa-propria/#'+slug(q),x=r))
 # programas de cada estado (ferramentas/dados/estados.txt)
@@ -219,7 +219,7 @@ ad='''<h1>Administração</h1>
 grava('admin/index.html',re.sub(r'<meta property="og:.*?\n(?=<link rel="icon")','',pagina('admin','Administração','Acesso restrito.',ad,'<script src="../admin/admin.js?v='+V+'" defer></script>\n').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'),flags=re.S))
 # palavras do povo: só ajudam a caixa de perguntas a achar o benefício certo, não aparecem na página
 PALAVRAS={'bolsa':'desempregado sem dinheiro comer pobre passando fome filhos comida','bpc':'idoso idosa velho 65 anos nunca pagou inss nunca contribuiu nunca trabalhou sem aposentadoria aposentar deficiente deficiencia autismo loas ajuda','luz':'conta de luz cara energia desconto','agua':'conta de agua cara desconto','gas':'botijao gas de cozinha','farmacia':'remedio de graca pressao diabetes fralda','caro':'remedio caro negado','seguro':'demitido desempregado mandado embora','fgts':'sacar fundo de garantia','salfam':'filho pequeno salario','maternidade':'gravida gestante bebe nasceu licenca','doenca':'doente afastado sem poder trabalhar cirurgia','acidente':'sequela acidente perdeu dedo','morte':'viuva viuvo marido morreu esposa morreu','reclusao':'marido preso familia de preso','pedemeia':'filho ensino medio escola dinheiro','prouni':'faculdade bolsa','fies':'faculdade financiar','idoso':'viagem onibus outro estado idoso','onibus65':'idoso onibus passagem','passe':'deficiente viagem onibus','carropcd':'comprar carro deficiente','ir':'cancer doenca grave imposto aposentado','cnh':'tirar carteira de motorista sem pagar','esquecido':'dinheiro banco valores a receber','eventual':'sem dinheiro comer comida cesta basica enchente fome aluguel emergencia','casa':'comprar casa financiamento minha casa'}
-EXTRA={'bpc':' Valor: R$ 1.621 por mês em 2026 e R$ 1.743 a partir de janeiro de 2027. Um quarto do salário mínimo é R$ 405,25 por pessoa em 2026 e R$ 435,75 em 2027. Autismo é deficiência para a lei.'} # só para a caixa de perguntas
+EXTRA={'bpc':' Valor em 2027: R$ 1.743 por mês. Um quarto do salário mínimo é R$ 435,75 por pessoa. Em 2026 eram R$ 1.621 e R$ 405,25. Autismo é deficiência para a lei.'} # só para a caixa de perguntas
 for d in B:
     k=d['u'].split('#')[-1]
     if d['u'].startswith('beneficios/#'):d['x']+=EXTRA.get(k,'')
